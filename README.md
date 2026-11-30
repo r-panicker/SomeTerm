@@ -4,7 +4,7 @@
 
 # SomeTerm
 
-**A serial terminal with live plotting, for learning and working with low-level serial communication.**
+**A serial terminal with live plotting for teaching labs and embedded development.**
 In the tradition of RealTerm and Tera Term, with an Arduino-style plotter built in, and TCP and Telnet to reach and bridge devices.
 Runs in Chrome or Edge with nothing to install, or as a desktop app on Windows, macOS (Apple Silicon) and Linux.
 
@@ -17,27 +17,15 @@ Runs in Chrome or Edge with nothing to install, or as a desktop app on Windows, 
 
 </div>
 
-## Why SomeTerm
-
-| | |
-|---|---|
-| **Several connections at once** | Serial ports, TCP and Telnet side by side, each with its own settings, plus a merged Monitor that interleaves them by time. |
-| **Bridging and forwarding** | Join any two connections: serial to serial to sniff a link, or serial to a TCP server to put a board on the network. |
-| **Plotting built in** | Print numbers and they're plotted, next to the text they came from. Cursors, statistics, XY and spectrum views, unit conversions. |
-| **Profiles** | Save a board's settings once; they apply themselves when it's plugged in again. Share them as a file with a class. |
-| **Display your way** | ASCII, hex, decimal, binary, decoded integers and floats, an xterm screen for menus and editors, timestamps, colour rules. |
-| **Sending and automation** | Quick-send buttons hold your common commands, send lines repeat with timing and checksums, and auto-replies answer prompts. |
-| **Search and logging** | Regex find with a filter mode; log sent and received data to disk with triggers and rotation, or record a session and replay it later with no hardware. |
-| **Configurable, not cluttered** | RealTerm-depth settings in tabs under the terminal, one click away and folded when you don't need them. Keyboard shortcuts, dark and light themes, works on a phone. |
-| **Keeps up** | Comfortable at 921600 baud and beyond, with byte counts, rates and line signals shown when they mean something. |
-
 ## Features
 
 ### Connect
+
 | | |
 |---|---|
-| Port settings | Any baud rate, 5–8 data bits, none/even/odd/mark/space parity, 1/1.5/2 stop bits, RTS/CTS and XON/XOFF flow control |
+| Port settings | Preset and custom baud rates, 5–8 data bits, none/even/odd/mark/space parity, 1/1.5/2 stop bits, RTS/CTS and XON/XOFF flow control |
 | Line control | DTR and RTS toggles, timed break, live CTS/DSR/DCD/RI indicators |
+| Throughput | Designed for sustained streams at 921600 baud and higher |
 | Auto-reconnect | Unplug or reset the board and the connection picks it up again with the same settings, even under a new port name |
 | Several connections | Serial ports and network connections side by side, a merged **Monitor** of all traffic, and forwarding or bridging between them |
 | Profiles | Save a connection's settings, including a TCP/Telnet host and port; matched by USB ID (and serial number on desktop) and applied automatically |
@@ -45,18 +33,18 @@ Runs in Chrome or Edge with nothing to install, or as a desktop app on Windows, 
 | Bridging | Forward one connection's data out of another, or bridge both ways: serial ⇄ serial, serial ⇄ TCP/Telnet, TCP ⇄ TCP. Serial bridging works in the browser too |
 
 ### See the data
+
 | | |
 |---|---|
 | Views | ASCII, Hex, Dec (each byte 0–255), Bin, and **Int/Float**: decode the stream as int8–int32 or float32/64, either byte order, with alignment. Binary packets can each start a row, split on a pause or on sync bytes |
 | Terminal | Timestamps, ANSI colours, RealTerm-style `[CR]` `[LF]` control-character display, sent data inline |
 | Find | Live search with regex, case matching and a filter mode |
 | Colour rules | Keep errors red and OK/PASS green across every connection; one click turns a search into a rule |
-| Terminal mode | Type in the terminal and keys go straight to the device, like GTKTerm or TeraTerm, with optional coloured local echo |
+| Direct typing | Type in ASCII Terminal mode and keys go straight to the device, with optional coloured local echo |
 | xterm | Terminal emulator view (VT100/xterm) for boot menus, `top` and editors, with Tera Term-style new line on CR |
-| Quick sends | Buttons for the commands you send most, Alt+1…9 |
-| File upload | Raw, XMODEM, XMODEM-1K or YMODEM, for bootloaders and U-Boot |
 
 ### Plot
+
 | | |
 |---|---|
 | Arduino-style | Any line of numbers is plotted: `1,2,3`, `1 2 3`, `temp:23.1,hum:41`, `temp=23.1 hum=41` |
@@ -67,16 +55,20 @@ Runs in Chrome or Edge with nothing to install, or as a desktop app on Windows, 
 <img src="docs/images/spectrum-light.png" alt="Spectrum view in the light theme with the peak frequency of each series in the toolbar" width="900">
 
 ### Send
+
 | | |
 |---|---|
 | Input | Text with `\r \n \t \xNN` escapes, or bytes as numbers (`65 0x41 $41 41h 0b1000001 'A'`); history with ↑/↓ |
+| Quick sends | Buttons for the commands you send most, Alt+1…9 |
 | Send lines | RealTerm-style lines with **Send ASCII**, **Send Numbers** and independent +CR/+LF endings |
 | Framing | Line ending plus Sum8, XOR8, CRC-8, CRC-16 (Modbus, CCITT) or CRC-32 |
-| Timing | Repeat N times or forever, inter-byte and inter-line delays (also for pasted text, so slow consoles keep up), choose a file then send it with progress |
+| Timing | Repeat N times or forever; inter-byte and inter-line delays also pace pasted text for slow consoles |
+| File upload | Raw, XMODEM, XMODEM-1K or YMODEM, for bootloaders and U-Boot |
 | Half duplex | Wait for each character's echo, or hold RTS while transmitting for RS-485 adapters |
 | Auto-replies | Answer prompts automatically: text or regex patterns with `$1` substitution and a loop guard |
 
 ### Logging and replay
+
 | | |
 |---|---|
 | Logging | Timestamped text, raw bytes or timestamped hex; received, sent or both; straight to disk or in memory |
@@ -85,35 +77,54 @@ Runs in Chrome or Edge with nothing to install, or as a desktop app on Windows, 
 | Record and replay | Save a session as `.strec` and play it back later, at speed or instantly, with seeking. Handy for marking and demos with no hardware |
 
 ### Settings in tabs, RealTerm style
-Every setting sits in a tab under the terminal: Send, Display, Plot, Automation, Logging, Port, Profiles and App. Each has one home, always one click away, and settings that do nothing in the current view are greyed out with the reason. **Hide** folds the panel for more room. The status bar keeps the essentials in view (profile, `115200 8N1`, any bridge) and opens the Port tab when clicked. On/off switches carry a light, so they never look like buttons. Light, dark or system theme, and keyboard shortcuts for the common actions.
+
+Settings stay below the terminal and plot in Send, Display, Plot, Automation, Logging, Port, Profiles and App tabs. Unsupported options are disabled with an explanation. **Hide** folds the panel away; the status bar still shows the active profile, serial framing and any bridge. Light, dark and system themes are available, with keyboard shortcuts for common actions.
 
 <img src="docs/images/settings-light.png" alt="The Send tab under the terminal and plot, with send lines, line ending, timing and file" width="900">
 
 ## Get it
 
 ### Desktop app
-Download the installer for your OS from [Releases](https://github.com/r-panicker/SomeTerm/releases):
 
-| OS | File |
-|---|---|
-| Windows | `SomeTerm_<version>_x64-setup.exe` |
-| macOS (Apple Silicon) | `SomeTerm_<version>_aarch64.dmg` |
-| Ubuntu 24.04+ (x64) | `SomeTerm_<version>_amd64.deb` |
-| Linux (x64, portable) | `SomeTerm_<version>_amd64.AppImage` |
+Download the installer for your OS from [Releases](https://github.com/r-panicker/SomeTerm/releases/latest). The desktop builds are not code-signed, so Windows and macOS may require these first-launch steps.
 
-The builds are not code-signed yet, so the first launch needs one extra step:
+#### Windows
 
-| OS | First launch |
-|---|---|
-| Windows | On the SmartScreen warning, click **More info → Run anyway**. If there is no **Run anyway**, right-click the downloaded `.exe` → **Properties**, tick **Unblock** at the bottom of the General tab, click OK, then run it again. |
-| macOS | Open the `.dmg` and drag SomeTerm to Applications. Open it once and dismiss the warning, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Alternatively, run `xattr -dr com.apple.quarantine /Applications/SomeTerm.app` in Terminal. |
-| Ubuntu (.deb) | Run `sudo apt install ./SomeTerm_*_amd64.deb` to install the app and its dependencies, then launch SomeTerm from the applications menu. |
-| Linux (AppImage) | `chmod +x SomeTerm_*.AppImage`, then run it. |
+1. Right-click the downloaded installer and open **Properties → General**.
+2. In the **Security** section at the bottom, check **Unblock**, then click **Apply → OK**. If Unblock is not shown, skip this step.
+3. Run the installer. If SmartScreen appears, choose **More info → Run anyway**.
+
+Antivirus software may also flag unsigned or less widely downloaded executables. The source code is public, and [build instructions](#build-from-source) are available for review.
+
+#### macOS (Apple Silicon)
+
+Open the `.dmg` and drag **SomeTerm** into **Applications**. Then open Terminal and run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/SomeTerm.app"
+open "/Applications/SomeTerm.app"
+```
+
+This removes the download quarantine flag from SomeTerm. If `xattr` reports a permission error, rerun that command with `sudo`.
+
+#### Linux (x64)
+
+On **Ubuntu 24.04 or later**, install the `.deb` from your download folder; `apt` also installs its dependencies:
+
+```bash
+sudo apt install ./SomeTerm_*_amd64.deb
+```
+
+For the portable AppImage, make it executable and launch it:
+
+```bash
+chmod +x ./SomeTerm_*.AppImage
+./SomeTerm_*.AppImage
+```
 
 ### Browser
-Nothing to install. Open this link in Chrome or Edge:
 
-**https://r-panicker.github.io/SomeTerm/**
+Open **https://r-panicker.github.io/SomeTerm/** in Chrome or Edge. No installation is needed.
 
 It always runs the latest code on `main`. Visits to this page are counted with [GoatCounter](https://www.goatcounter.com/), which uses no cookies and collects no personal data; the desktop app and copies you host yourself send nothing. To run a copy yourself, unzip `SomeTerm-web-<version>.zip` from a release, start a local server in that folder, and open http://localhost:8000:
 
@@ -124,11 +135,11 @@ python -m http.server 8000
 Web Serial needs HTTPS or `localhost`, so opening `index.html` straight from disk won't work.
 
 ### Browser or desktop?
-Both run the same app. The desktop version talks to the OS serial driver directly, so it can do a little more:
+
+Both use the same interface and features wherever the platform supports them:
 
 | | Browser (Web Serial) | Desktop |
 |---|---|---|
-| Install | none | installer |
 | 5/6 data bits, XON/XOFF | no | yes |
 | Mark/space parity, 1.5 stop bits | no | Windows |
 | Port names | USB vendor and ID only; ports without one, and identical adapters, are numbered (`Serial port #1`) | the system's own (`COM3`, `/dev/ttyUSB0`) |
@@ -144,15 +155,12 @@ Needs Node 24 and pnpm 10.28.0. Desktop development also needs the pinned Rust t
 pnpm install
 ```
 
-```bash
-pnpm dev            # browser, open the printed URL in Chrome or Edge
-```
+Useful commands:
 
 ```bash
+pnpm dev            # browser: open the printed URL in Chrome or Edge
 pnpm dev:desktop    # desktop app
-```
-
-```bash
+pnpm typecheck      # TypeScript and Svelte checks
 pnpm test           # TypeScript tests, no hardware needed
 pnpm test:native    # Rust serial PTY, TCP and Telnet tests
 ```
