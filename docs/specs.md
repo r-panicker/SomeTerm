@@ -27,6 +27,7 @@ apps/
   tauri/                 Rust desktop shell and packaging
 examples/
   SomeTermTester/        Arduino sketch for interactive terminal and streaming tests
+  Arduino101TiltLabyrinth/  CurieIMU tilt-controlled ANSI maze for Arduino 101
 docs/
   specs.md  user-guide.md
 ```

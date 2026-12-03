@@ -134,9 +134,11 @@ python -m http.server 8000
 
 Web Serial needs HTTPS or `localhost`, so opening `index.html` straight from disk won't work.
 
-### Arduino test sketch
+### Arduino examples
 
 Open [SomeTermTester.ino](examples/SomeTermTester/SomeTermTester.ino) in the Arduino IDE and upload it to your board. Connect at **115200, 8N1**, with **Local echo** off, then enter `help` for the test menu or `all` for the visual suite. Use **xterm** for cursor, erase and screen-editing tests.
+
+[Tilt Labyrinth](examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) is a tilt-controlled ANSI maze for the **Arduino 101**, using **CurieIMU**. Connect at **115200, 8N1** in **xterm**, keep the board still during calibration, then tilt to move. **R** restarts, **C** recalibrates and **P** pauses or resumes.
 
 ### Browser or desktop?
 
@@ -184,6 +186,7 @@ apps/
   tauri/                Rust desktop shell and packaging
 examples/
   SomeTermTester/       Arduino terminal and streaming test sketch
+  Arduino101TiltLabyrinth/  Arduino 101 tilt-controlled ANSI maze (CurieIMU)
 ```
 
 The browser and desktop use the same Svelte app, settings, plotting, automation, capture and replay code. Differences come from transport or platform capabilities: Web Serial instead of OS serial access, no browser TCP/Telnet, and browser file-picker support instead of native dialogs.

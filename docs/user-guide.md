@@ -75,9 +75,11 @@ DTR and RTS toggle the output lines (green is asserted); a timed **Break** is on
 
 **Unexpected `AT` commands on Linux:** ModemManager may be probing the serial port, affecting both browser and desktop versions and sometimes garbling startup text. To check, disconnect, temporarily stop it with `sudo systemctl stop ModemManager`, unplug/reconnect the board, then reconnect SomeTerm. If it was running, restart it afterwards with `sudo systemctl start ModemManager`.
 
-### Arduino test sketch
+### Arduino examples
 
 Upload [SomeTermTester.ino](../examples/SomeTermTester/SomeTermTester.ino) with the Arduino IDE, connect at **115200, 8N1**, and leave **Local echo** off. Enter `help` for individual tests or `all` for the visual suite. **xterm** supports its cursor, erase and screen-editing tests; Terminal shows a scrolling line log.
+
+[Tilt Labyrinth](../examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) requires an **Arduino 101** and **CurieIMU**. Upload it with the Arduino IDE and use **xterm** at **115200, 8N1**. Hold the board still during calibration, then tilt it to navigate the maze. Press **R** to restart, **C** to recalibrate or **P** to pause/resume.
 
 ## Recording and replay
 
