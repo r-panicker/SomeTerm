@@ -134,6 +134,10 @@ python -m http.server 8000
 
 Web Serial needs HTTPS or `localhost`, so opening `index.html` straight from disk won't work.
 
+### Arduino test sketch
+
+Open [SomeTermTester.ino](examples/SomeTermTester/SomeTermTester.ino) in the Arduino IDE and upload it to your board. Connect at **115200, 8N1**, with **Local echo** off, then enter `help` for the test menu or `all` for the visual suite. Use **xterm** for cursor, erase and screen-editing tests.
+
 ### Browser or desktop?
 
 Both use the same interface and features wherever the platform supports them:
@@ -178,6 +182,8 @@ packages/
 apps/
   web/                  Svelte 5 + Vite user interface
   tauri/                Rust desktop shell and packaging
+examples/
+  SomeTermTester/       Arduino terminal and streaming test sketch
 ```
 
 The browser and desktop use the same Svelte app, settings, plotting, automation, capture and replay code. Differences come from transport or platform capabilities: Web Serial instead of OS serial access, no browser TCP/Telnet, and browser file-picker support instead of native dialogs.

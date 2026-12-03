@@ -137,12 +137,30 @@
   let cur = $state<{ abs: number; k: number } | null>(null);
   let findInput: HTMLInputElement | undefined = $state();
   const index = new FindIndex();
+  let screenPosition = $state(0);
+  let screenTotal = $state(0);
+  let screenError = $state<string | null>(null);
+  const findError = $derived(disp.format === 'screen' ? screenError : (void findRev, index.error));
+  const findTotal = $derived(disp.format === 'screen' ? screenTotal : (void findRev, index.total));
 
   let scannedGen = 0;
   /** The query the index was last built for; Enter applies a newer one at once rather than waiting out the debounce. */
   let appliedKey = '';
-  const searchKey = () => `${query}\u0000${caseSensitive}${regex}${disp.ansi}${disp.ctrl}`;
+  const searchKey = () => `${query}\u0000${caseSensitive}${regex}${disp.ansi}${disp.ctrl}${disp.format}`;
   function applySearch() {
+    if (disp.format === 'screen') {
+      index.set('', { caseSensitive, regex }, source.log, (l) => shownText(l));
+      screenError = null;
+      try {
+        if (regex && query) new RegExp(query);
+        screen?.find(query, caseSensitive, regex, 1, true);
+      } catch (e) {
+        screenError = (e as Error).message;
+        screen?.clearSearch();
+      }
+      appliedKey = searchKey();
+      return;
+    }
     index.set(query, { caseSensitive, regex }, untrack(() => source.log), (l) => shownText(l));
     appliedKey = searchKey();
     cur = null;
@@ -150,7 +168,7 @@
   }
 
   $effect(() => {
-    void query; void caseSensitive; void regex; void disp.ansi; void disp.ctrl;
+    void query; void caseSensitive; void regex; void disp.ansi; void disp.ctrl; void disp.format;
     const t = setTimeout(() => untrack(() => { if (searchKey() !== appliedKey) applySearch(); }), 120);
     return () => clearTimeout(t);
   });
@@ -171,6 +189,7 @@
   const filtering = $derived(findOpen && filter && disp.format === 'ascii' && (void findRev, index.active));
 
   const position = $derived.by(() => {
+    if (disp.format === 'screen') return screenPosition;
     void findRev;
     if (!cur) return 0;
     let n = 0;
@@ -182,6 +201,7 @@
   });
 
   function step(dir: 1 | -1) {
+    if (disp.format === 'screen') { if (!screenError) screen?.find(query, caseSensitive, regex, dir); return; }
     const hits = index.hits;
     if (!hits.length) return;
     let hi: number;
@@ -204,12 +224,13 @@
   }
 
   export function openFind() {
-    disp.format = 'ascii';
+    if (disp.format !== 'screen') disp.format = 'ascii';
     findOpen = true;
     queueMicrotask(() => { findInput?.focus(); findInput?.select(); });
   }
 
   function closeFind() {
+    if (disp.format === 'screen') screen?.clearSearch();
     findOpen = false;
     filter = false;
     query = '';
@@ -219,7 +240,10 @@
   function findKey(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (searchKey() !== appliedKey) applySearch();
+      if (searchKey() !== appliedKey) {
+        applySearch();
+        if (disp.format === 'screen') return;
+      }
       step(e.shiftKey ? -1 : 1);
     }
     else if (e.key === 'Escape') { e.stopPropagation(); closeFind(); }
@@ -452,20 +476,6 @@
     return true;
   }
 
-  /** Until someone has typed into a terminal once, an unfocused one says it takes keys. */
-  const HINT_KEY = 'someterm.typedInTerminal.v1';
-  let focused = $state(false);
-  let typedOnce = $state((() => { try { return !!localStorage.getItem(HINT_KEY); } catch { return true; } })());
-  const takesKeys = $derived(typing || (disp.format === 'screen' && !!screenSource?.open));
-  const hint = $derived(takesKeys && !focused && !typedOnce);
-  $effect(() => {
-    if (!takesKeys || !focused || typedOnce) return;
-    const done = () => { typedOnce = true; try { localStorage.setItem(HINT_KEY, '1'); } catch { /* shown again next time */ } };
-    // Capture: the terminal stops the keys it sends to the device.
-    window.addEventListener('keydown', done, { once: true, capture: true });
-    return () => window.removeEventListener('keydown', done, { capture: true });
-  });
-
   /** Scrolls to the line containing a stream offset, switching to ASCII if needed. */
   export function jumpToOffset(offset: number) {
     if (disp.format !== 'ascii') disp.format = 'ascii';
@@ -476,7 +486,7 @@
 </script>
 
 
-<section class="pane" onfocusin={() => (focused = true)} onfocusout={(e) => (focused = !!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))}>
+<section class="pane">
   <div class="toolbar">
     {#if !findOpen}<span class="fmt" title="Set on the Display tab">{FORMAT_NAMES[disp.format]}{disp.format === 'num' ? ` · ${disp.numType} ${size > 1 ? (disp.littleEndian ? 'LE' : 'BE') : ''}` : ''}</span>{/if}
     {#if findOpen}
@@ -485,20 +495,20 @@
         bind:value={query}
         onkeydown={findKey}
         class="find"
-        class:bad={!!index.error && (void findRev, true)}
+        class:bad={!!findError}
         placeholder="Find"
-        title={index.error || 'Enter: next, Shift+Enter: previous, Esc: close'}
+        title={findError || 'Enter: next, Shift+Enter: previous, Esc: close'}
         spellcheck="false"
       />
       <button class="toggle" class:on={caseSensitive} onclick={() => (caseSensitive = !caseSensitive)} title="Match case">Aa</button>
       <button class="toggle" class:on={regex} onclick={() => (regex = !regex)} title="Regular expression">.*</button>
-      <button class="toggle" class:on={filter} onclick={() => (filter = !filter)} title="Show only matching lines">Filter</button>
-      {#if onshow}<button onclick={promoteToRule} disabled={!query || !!index.error} title="Keep colouring this search as a rule">+ Rule</button>{/if}
+      <button class="toggle" class:on={filter && disp.format !== 'screen'} disabled={disp.format === 'screen'} onclick={() => (filter = !filter)} title={disp.format === 'screen' ? 'Not available in xterm view' : 'Show only matching lines'}>Filter</button>
+      {#if onshow}<button onclick={promoteToRule} disabled={!query || !!findError || disp.format === 'screen'} title={disp.format === 'screen' ? 'Not available in xterm view' : 'Keep colouring this search as a rule'}>+ Rule</button>{/if}
       {#if query}
-        <span class="count">{(void findRev, index.total) ? `${position || '–'}/${index.total}` : 'none'}</span>
+        <span class="count" title={disp.format === 'screen' && findTotal >= 1000 ? 'At least 1000 matches; up to 1000 are highlighted' : undefined}>{findTotal ? `${position || '–'}/${findTotal}${disp.format === 'screen' && findTotal >= 1000 ? '+' : ''}` : 'none'}</span>
       {/if}
-      <button onclick={() => step(-1)} disabled={!(void findRev, index.total)} title="Previous (Shift+Enter)">↑</button>
-      <button onclick={() => step(1)} disabled={!(void findRev, index.total)} title="Next (Enter)">↓</button>
+      <button onclick={() => step(-1)} disabled={!findTotal} title="Previous (Shift+Enter)">↑</button>
+      <button onclick={() => step(1)} disabled={!findTotal} title="Next (Enter)">↓</button>
       <button onclick={closeFind} title="Close (Esc)">✕</button>
     {:else if disp.format === 'ascii'}
       {#if replyCount}
@@ -507,13 +517,13 @@
     {/if}
     {#if !findOpen}<span class="spacer"></span>{/if}
     {#if !follow}<button onclick={() => (follow = true)} title="Scroll to newest">↓ Live</button>{/if}
-    {#if !findOpen && source.setPaused}
-      <button class="toggle" class:on={source.paused} onclick={() => source.setPaused?.(!source.paused)} title={source.paused ? 'Resume: show what arrived meanwhile' : 'Hold the views still; data keeps arriving, logging and auto-replies carry on'}>{source.paused ? `Paused · +${formatBytes(source.heldBytes ?? 0)}` : 'Pause'}</button>
-    {/if}
-    {#if !findOpen && disp.format === 'ascii'}
-      <button class="icon" onclick={openFind} title="Find (Ctrl+F)" aria-label="Find">
+    {#if !findOpen}
+      <button class="icon" onclick={openFind} title={disp.format === 'ascii' || disp.format === 'screen' ? 'Find (Ctrl+F)' : 'Find in ASCII log (Ctrl+F)'} aria-label="Find">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
       </button>
+    {/if}
+    {#if !findOpen && source.setPaused}
+      <button class="toggle" class:on={source.paused} onclick={() => source.setPaused?.(!source.paused)} title={source.paused ? 'Resume: show what arrived meanwhile' : 'Hold the views still; data keeps arriving, logging and auto-replies carry on'}>{source.paused ? `Paused · +${formatBytes(source.heldBytes ?? 0)}` : 'Pause'}</button>
     {/if}
     {#if !findOpen}
       <div class="zoom" role="group" aria-label="Text size">
@@ -525,18 +535,19 @@
     {/if}
   </div>
   {#if disp.format === 'screen' && screenSource}
-    <Screen bind:this={screen} session={screenSource} />
+    <Screen bind:this={screen} session={screenSource} onfindopen={openFind} onfind={(index, count) => { screenPosition = index; screenTotal = count; }} />
   {:else}
     <CanvasView bind:this={view} {count} version={revision} {row} {rowText} {rowBg} {continues} bind:cols wrapped={wrapping} onkey={typeKey} onpaste={typingBlocked ? showTypingNotice : typing ? typePaste : undefined} onfocus={typingBlocked ? showTypingNotice : undefined} ontext={typing ? imeText : undefined} {typing} title={typingBlocked ? typingReason : undefined} bind:follow />
     {#if !source.open && count === 0 && !filtering}<p class="idle">Not connected</p>{/if}
   {/if}
   {#if typingBlocked && typingNotice}<span class="typehint blocked" role="tooltip" aria-live="polite">{typingReason}</span>
-  {:else if hint}<span class="typehint" aria-hidden="true">Click here to type to the device</span>{/if}
+  {:else if typing && !screenSource?.player}<span class="typehint">Type here or use the boxes below</span>
+  {:else if disp.format === 'screen' && screenSource?.open && !screenSource.player}<span class="typehint">Type here</span>{/if}
 </section>
 
 <style>
-  .typehint { position: absolute; right: 22px; bottom: 8px; font-size: 11.5px; color: var(--muted); opacity: .8; pointer-events: none; background: var(--panel); padding: 1px 6px; border-radius: 4px; }
-  .typehint.blocked { left: 8px; right: auto; max-width: calc(100% - 24px); }
+  .typehint { font-size: 11.5px; color: var(--muted); opacity: .8; pointer-events: none; background: var(--panel); padding: 1px 6px; margin: 0 8px 6px; border-radius: 4px; }
+  .typehint.blocked { position: absolute; left: 8px; bottom: 8px; margin: 0; max-width: calc(100% - 24px); }
   .find { flex: 1; min-width: 6em; font-family: var(--mono); height: 23px; font-size: 12px; }
   .find.bad { border-color: var(--err); }
   .fmt { font-size: 12px; color: var(--muted); padding: 0 4px; }

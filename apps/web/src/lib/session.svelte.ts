@@ -49,6 +49,7 @@ import {
   WebSerialTransport,
   describePort,
   grantedWebSerialPorts,
+  findGrantedPort,
   isWebSerialAvailable,
   requestWebSerialPort,
 } from '@someterm/transport-webserial';
@@ -370,7 +371,14 @@ export class Session implements TermSource {
         this.lastNet = this.choice.spec;
         t = new IpcSerialTransport(native, netPath(this.choice.spec), now);
       }
-      else if (this.choice.kind === 'webserial') t = new WebSerialTransport(this.choice.port, now);
+      else if (this.choice.kind === 'webserial') {
+        const selected = this.choice.port;
+        await this.refreshPorts();
+        const port = findGrantedPort(selected, this.granted);
+        if (!port) throw new Error('Selected device is unavailable or cannot be identified uniquely. Reconnect it or select its port again.');
+        this.choice = { kind: 'webserial', port };
+        t = new WebSerialTransport(port, now);
+      }
       else {
         if (native) throw new Error('Choose a port first');
         pickingPort = true;

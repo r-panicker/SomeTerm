@@ -30,6 +30,18 @@ export async function grantedWebSerialPorts(): Promise<SerialPort[]> {
   return isWebSerialAvailable() ? navigator.serial.getPorts() : [];
 }
 
+/** A USB reset can replace the granted port object; USB IDs identify it only when unique. */
+export function findGrantedPort(selected: SerialPort, ports: readonly SerialPort[]): SerialPort | null {
+  if (ports.includes(selected)) return selected;
+  const { usbVendorId, usbProductId } = selected.getInfo();
+  if (usbVendorId === undefined || usbProductId === undefined) return null;
+  const matches = ports.filter((port) => {
+    const info = port.getInfo();
+    return info.usbVendorId === usbVendorId && info.usbProductId === usbProductId;
+  });
+  return matches.length === 1 ? matches[0]! : null;
+}
+
 const USB_VENDORS: Record<number, string> = {
   0x2341: 'Arduino', 0x2a03: 'Arduino', 0x0403: 'FTDI', 0x10c4: 'Silicon Labs', 0x1a86: 'CH34x',
   0x303a: 'Espressif', 0x0483: 'STMicro', 0x2e8a: 'Raspberry Pi', 0x04d8: 'Microchip',

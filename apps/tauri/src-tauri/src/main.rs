@@ -66,6 +66,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Backend::default())
         .invoke_handler(tauri::generate_handler![
             native_capabilities,

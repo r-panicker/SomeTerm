@@ -4,5 +4,6 @@ export {
   isWebSerialAvailable,
   requestWebSerialPort,
   grantedWebSerialPorts,
+  findGrantedPort,
   describePort,
 } from './webserial';

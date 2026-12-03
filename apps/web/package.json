@@ -11,11 +11,12 @@
   },
   "dependencies": {
     "@someterm/core": "workspace:*",
+    "@someterm/transport-tauri": "workspace:*",
     "@someterm/transport-webserial": "workspace:*",
     "@xterm/addon-fit": "0.10.0",
+    "@xterm/addon-search": "0.15.0",
     "@xterm/xterm": "5.5.0",
-    "uplot": "1.6.31",
-    "@someterm/transport-tauri": "workspace:*"
+    "uplot": "1.6.31"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.1.1",

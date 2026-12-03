@@ -69,11 +69,15 @@ Settings live in the tabs under the terminal, the way RealTerm lays them out:
 
 **Hide** (or Ctrl+, or clicking the tab that is showing) folds the panel away for more room; **Show** or any tab brings it back. Ctrl+Shift+1…8 picks a tab from the keyboard. The status-bar summary, Plot view and REC bring their tab forward. **Reset to defaults** (App) keeps colour rules, auto-replies, quick-send buttons, send lines, theme, text size and scrollback unless **All** is ticked; profiles are never deleted, and port settings stay while connected.
 
-If the device is unplugged or resets its USB connection, SomeTerm waits for it (**Waiting…**) and reconnects with the same settings when it returns, even under a new port name. The terminal marks the gap with `── device lost ──` and `── reconnected ──`, and a running log continues. Click **Waiting…** to stop waiting; **Disconnect** never waits. Disconnect to change settings.
+If the device is unplugged or resets its USB connection, SomeTerm waits for it (**Waiting…**) and reconnects with the same settings when it returns, even under a new port name. The terminal marks the gap with `── device lost ──` and `── reconnected ──`, and a running log continues. Click **Waiting…** to stop waiting; **Disconnect** never waits. After a manual disconnect and board reset, **Connect** refreshes the browser's selected USB port; if several identical adapters make it ambiguous, select the port again. Disconnect to change settings.
 
 DTR and RTS toggle the output lines (green is asserted); a timed **Break** is on the Port tab. Input lines CTS, DSR, DCD and RI are shown in the status bar. Virtual ports often have no modem lines; DTR and RTS are then greyed out.
 
 **Unexpected `AT` commands on Linux:** ModemManager may be probing the serial port, affecting both browser and desktop versions and sometimes garbling startup text. To check, disconnect, temporarily stop it with `sudo systemctl stop ModemManager`, unplug/reconnect the board, then reconnect SomeTerm. If it was running, restart it afterwards with `sudo systemctl start ModemManager`.
+
+### Arduino test sketch
+
+Upload [SomeTermTester.ino](../examples/SomeTermTester/SomeTermTester.ino) with the Arduino IDE, connect at **115200, 8N1**, and leave **Local echo** off. Enter `help` for individual tests or `all` for the visual suite. **xterm** supports its cursor, erase and screen-editing tests; Terminal shows a scrolling line log.
 
 ## Recording and replay
 
@@ -171,7 +175,7 @@ The Display tab sets **Bytes per row** for these views (8, 16 or 32; Bin shows h
 
 **xterm** on the top bar (beside Terminal, Plot and Split) shows the port through a terminal emulator (VT100/xterm), for anything that draws with the cursor rather than printing lines: boot menus, `top`, `vi`, `nano`. Keys go straight to the device, including Esc and Ctrl+L. Backspace sends the selected BS or DEL byte; the device's reply controls cursor movement and erasure. Enter sends CR, as a terminal does, and it is the device's echo (CR LF from a shell) that moves to the next line; a peer that echoes nothing, such as another SomeTerm connection, leaves each line overwriting the last. For such a peer, or a device that ends its lines with CR alone, tick **New line on received CR** (Display tab, xterm only), like Tera Term's CR+LF receive setting; CR LF from other devices still gives a single new line. Use Ctrl+Shift for app shortcuts. It opens showing the last 64 kB received, and the line log, plot and logging carry on underneath. The device decides what the screen shows, so the Text and typing options other than Backspace are greyed out, and the send bar, quick-send buttons and send lines step aside; **Send file** still works, e.g. for U-Boot's `loady`.
 
-The magnifier (Ctrl+F) searches the ASCII view, sent and received lines alike. Enter and Shift+Enter step through matches; **Aa** matches case, **.\*** takes a regular expression, and **Filter** hides lines without a match. New data is searched as it arrives. Esc closes find.
+**Find** (the magnifier to the left of Pause, or Ctrl+F) searches the ASCII log or xterm's screen and scrollback; from a byte view, it opens the ASCII log. Enter and Shift+Enter step through matches; **Aa** matches case and **.\*** takes a regular expression. **Filter** hides lines without a match in the ASCII log. New data is searched as it arrives. Esc closes find.
 
 **Colour rules** (Automation tab) keep patterns coloured all the time, in every tab and the Monitor: **Line** tints the whole line, **Match** colours the matched text in bold over any ANSI colour. Earlier rules win where they overlap; drag ⋮⋮ to reorder. **Add common rules** gives errors red, warnings amber and OK/pass green. In the find bar, **+ Rule** turns the current search into a rule. Rules only change how lines look; logging, copy and find are unaffected.
 

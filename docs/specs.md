@@ -19,12 +19,14 @@ packages/
     profiles.ts            profile matching, export/import
     reconnect.ts           device re-identification after unplug
     mock/                  loopback and replay transports for tests
-  transport-webserial/   Web Serial driver
+  transport-webserial/   Web Serial driver and granted-port matching after USB reset
   transport-tauri/       typed frontend bridge to Tauri commands/channels
   transport-native/      Rust serial driver and TCP/Telnet transports
 apps/
   web/                   Svelte 5 + Vite app; the same build runs in Tauri
   tauri/                 Rust desktop shell and packaging
+examples/
+  SomeTermTester/        Arduino sketch for interactive terminal and streaming tests
 docs/
   specs.md  user-guide.md
 ```
@@ -33,6 +35,7 @@ Notes:
 - `transport.ts` exposes `capabilities` (xonxoff, markSpace parity, vidPid, break, customBaud, ...). The UI reads these to disable unsupported controls with a reason.
 - The shared UI talks to `transport-tauri` through a typed bridge that mirrors `SerialTransport`; Tauri commands and channels reach `transport-native` in Rust. The browser uses Web Serial. The desktop app does not run Node.
 - Recording selection uses the system file picker on desktop and a file input in the browser; both feed the same recording parser and replay transport. Desktop file reads are scoped to the selected file.
+- Terminal selections use the system clipboard on desktop and browser clipboard APIs on the web; Ctrl+C copies a selection and otherwise sends the device's interrupt byte.
 - The pipeline runs in a worker. `core` exports it as a worker-safe module; each app wires the worker.
 - Changing the line ending or Control characters re-cuts what is still in the ring: the worker parses those bytes again with their original chunk times, and the new pipeline then takes over the live stream, so there is no seam. Sent lines and markers carry the stream offset at which they were added and are merged back by it. The plot is rebuilt for the same span; the Monitor, auto-replies and logs keep what they already got.
 - Tooling: TypeScript strict, Vite, Vitest, svelte-check, Playwright for live UI checks.
@@ -68,7 +71,7 @@ Serial only. Notes record where SomeTerm takes a different approach. Status colu
 | ANSI/VT100 escape handling | Colors, cursor, clear | done: SGR colour/styles; cursor and erase sequences removed (line-oriented by design) |
 | Timestamps (absolute, delta) per line/chunk | | done |
 | Scrollback limit, pause/freeze, auto-scroll | Freeze must not drop data | done: Pause holds every view, up to the ring size |
-| Find, filter, highlight rules | Regex | done |
+| Find, filter, highlight rules | Regex; Find in ASCII and xterm, filter and rules in the line log | done |
 | Display of sync/"frame" boundaries by gap time | Idle-gap or sync-pattern splitting in the byte views | done |
 
 ### Send
@@ -127,8 +130,8 @@ Checked live over Loopback where possible. Ordered by value to the lab audience.
 |---|---|
 | Connection strip | Lettered connections A, B, …, then the Monitor once there are two, then **+** for another |
 | Top bar | Connection type (Serial, Network, Loopback, Open recording…), port, Connect and its failure message, DTR/RTS; views Terminal / Plot / Split / xterm; full screen |
-| Main | Terminal and plot over the same stream; split is resizable; clicking a plot point scrolls the terminal to its line |
-| Pane toolbars | One thin row per pane: format, pause, find, text size, clear; plot pause, statistics, cursors, PNG, CSV |
+| Main | Terminal and plot over the same stream; split is resizable; clicking a plot point scrolls the terminal to its line; a left-aligned hint identifies direct ASCII typing |
+| Pane toolbars | One thin row per pane: format, find, pause, text size, clear; plot pause, statistics, cursors, PNG, CSV |
 | Send bar | ASCII/Numbers and main +CR/+LF controls on the left, input with history, what will be added, Send; Numbers disables direct Terminal typing with a tooltip; quick-send strip above it once buttons exist |
 | Settings panel | RealTerm-style tabs: Send, Display, Plot, Automation, Logging, Port, Profiles, App; folds away |
 | Status bar | Profile and framing (opens the Port tab), CTS/DSR/DCD/RI, logging indicator, errors, byte counts and rate; each shown only when it carries information |

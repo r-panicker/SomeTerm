@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SerialOptions } from '@someterm/core';
-import { WebSerialTransport, describePort } from './webserial';
+import { WebSerialTransport, describePort, findGrantedPort } from './webserial';
 import { FakeSerialPort } from './fake-port';
 
 const opts: SerialOptions = { baudRate: 9600, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' };
@@ -110,6 +110,34 @@ describe('WebSerialTransport', () => {
     await t.sendBreak(30);
     expect(Date.now() - start).toBeGreaterThanOrEqual(25);
     expect(port.signalLog).toEqual([{ break: true }, { break: false }]);
+  });
+});
+
+describe('findGrantedPort', () => {
+  const port = (usbVendorId?: number, usbProductId?: number) =>
+    ({ getInfo: () => ({ usbVendorId, usbProductId }) }) as unknown as SerialPort;
+
+  it('retains the selected object among identical adapters', () => {
+    const selected = port(0x2341, 0x43);
+    expect(findGrantedPort(selected, [port(0x2341, 0x43), selected])).toBe(selected);
+    const noIds = port();
+    expect(findGrantedPort(noIds, [noIds])).toBe(noIds);
+  });
+
+  it('finds the unique replacement after a USB reset', () => {
+    const replacement = port(0x2341, 0x43);
+    expect(findGrantedPort(port(0x2341, 0x43), [port(0x0403, 0x6001), replacement])).toBe(replacement);
+  });
+
+  it('does not guess between identical adapters or ports without USB identity', () => {
+    expect(findGrantedPort(port(0x2341, 0x43), [port(0x2341, 0x43), port(0x2341, 0x43)])).toBeNull();
+    expect(findGrantedPort(port(), [port()])).toBeNull();
+    expect(findGrantedPort(port(0x2341), [port(0x2341)])).toBeNull();
+  });
+
+  it('rejects missing devices and different USB IDs', () => {
+    expect(findGrantedPort(port(0x2341, 0x43), [])).toBeNull();
+    expect(findGrantedPort(port(0x2341, 0x43), [port(0x2341, 0x44), port(0x2a03, 0x43)])).toBeNull();
   });
 });
 

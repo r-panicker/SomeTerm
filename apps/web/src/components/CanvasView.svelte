@@ -22,6 +22,7 @@
 <script lang="ts">
   import { prefs } from '../lib/prefs.svelte';
   import { onMount } from 'svelte';
+  import { copyText } from '../lib/clipboard';
 
   interface Props {
     count: number;
@@ -228,24 +229,33 @@
 
   /** Row a plain press started on; -1 for a shift-click, which extends the selection. */
   let pressed = -1;
+  let pressX = 0;
+  let pressY = 0;
+  let dragged = false;
   function down(e: MouseEvent) {
     if (e.button !== 0 || e.offsetX > scroller.clientWidth || e.offsetY > scroller.clientHeight) return;
     const i = rowAt(e);
     sel = e.shiftKey && sel ? { a: sel.a, b: i } : { a: i, b: i };
     dragging = true;
     pressed = e.shiftKey ? -1 : i;
+    pressX = e.clientX;
+    pressY = e.clientY;
+    dragged = false;
   }
   function move(e: MouseEvent) {
-    if (dragging && sel) sel = { a: sel.a, b: rowAt(e) };
+    if (dragging && sel) {
+      if (Math.hypot(e.clientX - pressX, e.clientY - pressY) > 3) dragged = true;
+      sel = { a: sel.a, b: rowAt(e) };
+    }
   }
   function up() {
     // While typing, a plain click only focuses, as in a terminal emulator; dragging still selects.
-    if (dragging && typing && sel && pressed === sel.a && sel.a === sel.b) sel = null;
+    if (dragging && !dragged && typing && sel && pressed === sel.a && sel.a === sel.b) sel = null;
     dragging = false;
   }
 
-  function onCopy(e: ClipboardEvent) {
-    if (!sel) return;
+  function selectedText(): string | null {
+    if (!sel) return null;
     const lo = Math.min(sel.a, sel.b);
     const hi = Math.max(sel.a, sel.b);
     const lines: string[] = [];
@@ -255,7 +265,13 @@
     }
     // The empty last row exists to type on; it is not a line of data.
     if (hi >= count - 1 && lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
-    e.clipboardData?.setData('text/plain', lines.join('\n'));
+    return lines.join('\n');
+  }
+
+  function onCopy(e: ClipboardEvent) {
+    const text = selectedText();
+    if (text === null) return;
+    e.clipboardData?.setData('text/plain', text);
     e.preventDefault();
   }
 
@@ -267,6 +283,12 @@
   }
 
   function onKey(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'c' && sel) {
+      e.preventDefault();
+      e.stopPropagation();
+      copyText(selectedText()!);
+      return;
+    }
     if (onkey?.(e)) {
       e.preventDefault();
       e.stopPropagation();
