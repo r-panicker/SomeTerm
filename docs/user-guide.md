@@ -137,6 +137,14 @@ Clients connecting and leaving are marked in the terminal. To put a serial devic
 | Text | Escapes `\r \n \t \0 \\ \xNN`; the box's ticked +CR/+LF ending is appended | `AT\r` |
 | Numbers | Bytes separated by spaces or commas: `65`, `0x41`, `$41`, `41h`, `0b1000001` and `'A'` are all the same byte; nothing is appended | `0x0D, 10, $41` |
 
+To send ANSI terminal sequences, select **ASCII** and use `\x1B` for ESC; octal escapes such as `\033` are unsupported. Untick **+CR/+LF** to avoid adding a newline:
+
+```text
+\x1B[2J\x1B[H\x1B[?25l\x1B[10;20H\x1B[48;5;21m\x1B[97m HELLO \x1B[0m
+```
+
+Use **Loopback + xterm** to try it locally. This example hides the cursor; send `\x1B[?25h` to show it again.
+
 ↑ and ↓ recall earlier sends. If the device does not echo, tick **Local echo** on the Display tab to see what you type and send, in a colour of its own (sent lines start with →).
 
 The Send tab's **send lines** keep commands you send often. Each line has its own **+CR/+LF** options, saved with the command. The main send box keeps its pair beside **ASCII/Numbers** on the left; it also sets the ending for Enter and pasted lines when typing directly in Terminal. Untick both to add nothing. **Send ASCII** sends text with that box's ending; **Send Numbers** sends exactly the bytes written as numbers. Enter in a send line sends ASCII, Shift+Enter numbers; **+** adds a line and **−** removes the last.
