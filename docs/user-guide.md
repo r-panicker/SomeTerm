@@ -73,6 +73,8 @@ If the device is unplugged or resets its USB connection, SomeTerm waits for it (
 
 DTR and RTS toggle the output lines (green is asserted); a timed **Break** is on the Port tab. Input lines CTS, DSR, DCD and RI are shown in the status bar. Virtual ports often have no modem lines; DTR and RTS are then greyed out.
 
+**Unexpected `AT` commands on Linux:** ModemManager may be probing the serial port, affecting both browser and desktop versions and sometimes garbling startup text. To check, disconnect, temporarily stop it with `sudo systemctl stop ModemManager`, unplug/reconnect the board, then reconnect SomeTerm. If it was running, restart it afterwards with `sudo systemctl start ModemManager`.
+
 ## Recording and replay
 
 Choose **Session recording** as the logging format to save a replayable `.strec` file: both directions with their timing, plus line-signal changes (CTS, DSR, DCD, RI and your DTR/RTS toggles). A recording is always one file, so splitting is not offered for it.
