@@ -13,7 +13,7 @@
   import type { TermSource } from '../lib/source';
 
   /** `onshow` brings forward the panel tab that owns something: colour rules and auto-replies live under Automation. */
-  let { source, onshow, sendMode = 'text' }: { source: TermSource; onshow?: (tab: 'terminal' | 'automation') => void; sendMode?: 'text' | 'numbers' } = $props();
+  let { source, onshow, sendMode = 'text', typingStarted = $bindable(false) }: { source: TermSource; onshow?: (tab: 'terminal' | 'automation') => void; sendMode?: 'text' | 'numbers'; typingStarted?: boolean } = $props();
   const utf8 = new TextEncoder();
   const CSI = (s: string) => utf8.encode(`\x1b[${s}`);
   const KEYS: Record<string, Uint8Array> = {
@@ -27,6 +27,12 @@
 
   /** Terminal-mode key mapping. Ctrl+Shift stays with the app; Ctrl+C copies when lines are selected. */
   function typeKey(e: KeyboardEvent): boolean {
+    const handled = sendKey(e);
+    if (handled && typing) typingStarted = true;
+    return handled;
+  }
+
+  function sendKey(e: KeyboardEvent): boolean {
     if ((!typing && !typingBlocked) || !source.typeKeys || e.isComposing || e.altKey || e.metaKey) return false;
     if (e.ctrlKey && e.shiftKey) return false;
     if (typingBlocked) {
@@ -53,12 +59,14 @@
 
   function imeText(input: { kind: 'text'; text: string } | { kind: 'backspace' } | { kind: 'enter' }) {
     if (!typing || !source.typeKeys) return;
+    typingStarted = true;
     if (input.kind === 'text') source.typeKeys(utf8.encode(input.text), 'text', input.text);
     else source.typeKeys(new Uint8Array(0), input.kind);
   }
 
   function typePaste(text: string) {
     if (!typing || !source.typeKeys) return;
+    if (text) typingStarted = true;
     if (source.pasteText) { source.pasteText(text); return; }
     text.split(/\r?\n|\r/).forEach((part, i, all) => {
       if (part) source.typeKeys!(utf8.encode(part), 'text', part);
@@ -535,14 +543,13 @@
     {/if}
   </div>
   {#if disp.format === 'screen' && screenSource}
-    <Screen bind:this={screen} session={screenSource} onfindopen={openFind} onfind={(index, count) => { screenPosition = index; screenTotal = count; }} />
+    <Screen bind:this={screen} session={screenSource} ontyping={() => (typingStarted = true)} onfindopen={openFind} onfind={(index, count) => { screenPosition = index; screenTotal = count; }} />
   {:else}
     <CanvasView bind:this={view} {count} version={revision} {row} {rowText} {rowBg} {continues} bind:cols wrapped={wrapping} onkey={typeKey} onpaste={typingBlocked ? showTypingNotice : typing ? typePaste : undefined} onfocus={typingBlocked ? showTypingNotice : undefined} ontext={typing ? imeText : undefined} {typing} title={typingBlocked ? typingReason : undefined} bind:follow />
     {#if !source.open && count === 0 && !filtering}<p class="idle">Not connected</p>{/if}
   {/if}
   {#if typingBlocked && typingNotice}<span class="typehint blocked" role="tooltip" aria-live="polite">{typingReason}</span>
-  {:else if typing && !screenSource?.player}<span class="typehint">Type here or use the boxes below</span>
-  {:else if disp.format === 'screen' && screenSource?.open && !screenSource.player}<span class="typehint">Type here</span>{/if}
+  {:else if !typingStarted && !screenSource?.player && (typing || (disp.format === 'screen' && screenSource?.open))}<span class="typehint">Click above and type.</span>{/if}
 </section>
 
 <style>

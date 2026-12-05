@@ -16,6 +16,8 @@
   let terminal: Terminal | undefined = $state();
   let sendBar: SendBar | undefined = $state();
   let sendMode = $state<'text' | 'numbers'>('text');
+  let typingStarted = $state(false);
+  $effect(() => { if (!session.open) typingStarted = false; });
   let main: HTMLElement;
   let split = $state(0.5);
   /** Shortcuts elsewhere on screen (the status-bar summary, REC, ✎, + Rule) bring their tab of the panel forward. */
@@ -95,7 +97,7 @@
 <TopBar {session} {workspace} onshow={show} />
 <main bind:this={main} class:narrow>
   {#if showTerm}
-    <div class="slot" style:flex={showPlot ? `${split} 1 0` : '1 1 0'}><Terminal bind:this={terminal} source={session} {sendMode} onshow={(t) => show(t === 'terminal' ? 'display' : 'automation')} /></div>
+    <div class="slot" style:flex={showPlot ? `${split} 1 0` : '1 1 0'}><Terminal bind:this={terminal} source={session} {sendMode} bind:typingStarted onshow={(t) => show(t === 'terminal' ? 'display' : 'automation')} /></div>
   {/if}
   {#if showTerm && showPlot}
     <div class="handle" role="separator" aria-orientation={narrow ? 'horizontal' : 'vertical'} onpointerdown={drag}></div>

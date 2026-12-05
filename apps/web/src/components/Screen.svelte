@@ -14,7 +14,7 @@
    * anything else that moves the cursor. Fed the raw received bytes; only
    * exists while this view is chosen, so the line log pays nothing for it.
    */
-  let { session, onfindopen, onfind }: { session: Session; onfindopen: () => void; onfind: (index: number, count: number) => void } = $props();
+  let { session, ontyping, onfindopen, onfind }: { session: Session; ontyping: () => void; onfindopen: () => void; onfind: (index: number, count: number) => void } = $props();
 
   /** Received bytes replayed into a new screen so it opens on the current state, not blank. */
   const BACKFILL = 64 << 10;
@@ -49,7 +49,11 @@
   /** A key pressed while the screen did not have focus, sent as if it had. */
   export function type(e: KeyboardEvent) {
     const s = e.key === 'Enter' ? '\r' : e.key === 'Backspace' ? (session.sendOptions.backspace === 'bs' ? '\b' : '\x7f') : e.key === 'Tab' ? '\t' : e.key === 'Escape' ? '\x1b' : [...e.key].length === 1 ? e.key : '';
-    if (s && session.open) { e.preventDefault(); void session.sendRaw(new TextEncoder().encode(s)); }
+    if (s && session.open) { e.preventDefault(); typedInput(); void session.sendRaw(new TextEncoder().encode(s)); }
+  }
+
+  function typedInput() {
+    if (session.open && !session.player) ontyping();
   }
 
   export function reset() {
@@ -98,6 +102,7 @@
     refill();
 
     const off = session.onRaw(feed);
+    const typed = term.onKey(typedInput);
     const keys = term.onData((s) => {
       if (!session.open) return;
       // xterm.js sends DEL for Backspace; follow the connection's Backspace setting.
@@ -109,7 +114,7 @@
     const ro = new ResizeObserver(() => fit?.fit());
     ro.observe(host);
     term.focus();
-    return () => { off(); keys.dispose(); results.dispose(); ro.disconnect(); term?.dispose(); term = undefined; search = undefined; };
+    return () => { off(); keys.dispose(); typed.dispose(); results.dispose(); ro.disconnect(); term?.dispose(); term = undefined; search = undefined; };
   });
 
   let lastCr: boolean | undefined;
@@ -130,7 +135,7 @@
   });
 </script>
 
-<div class="screen" bind:this={host} onwheel={(e) => { if (e.ctrlKey && e.deltaY) { e.preventDefault(); prefs.stepTextSize(e.deltaY < 0 ? 1 : -1); } }}></div>
+<div class="screen" bind:this={host} oninputcapture={typedInput} onpastecapture={typedInput} onwheel={(e) => { if (e.ctrlKey && e.deltaY) { e.preventDefault(); prefs.stepTextSize(e.deltaY < 0 ? 1 : -1); } }}></div>
 
 <style>
   .screen { flex: 1; min-height: 0; padding: 4px 0 0 8px; background: var(--panel); overflow: hidden; }

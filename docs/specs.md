@@ -131,7 +131,7 @@ Checked live over Loopback where possible. Ordered by value to the lab audience.
 |---|---|
 | Connection strip | Lettered connections A, B, …, then the Monitor once there are two, then **+** for another |
 | Top bar | Connection type (Serial, Network, Loopback, Open recording…), port, Connect and its failure message, DTR/RTS; views Terminal / Plot / Split / xterm; full screen |
-| Main | Terminal and plot over the same stream; split is resizable; clicking a plot point scrolls the terminal to its line; a left-aligned hint identifies direct ASCII typing |
+| Main | Terminal and plot over the same stream; split is resizable; clicking a plot point scrolls the terminal to its line; a left-aligned typing hint disappears on the first terminal input and returns on reconnect |
 | Pane toolbars | One thin row per pane: format, find, pause, text size, clear; plot pause, statistics, cursors, PNG, CSV |
 | Send bar | ASCII/Numbers and main +CR/+LF controls on the left, input with history, what will be added, Send; Numbers disables direct Terminal typing with a tooltip; quick-send strip above it once buttons exist |
 | Settings panel | RealTerm-style tabs: Send, Display, Plot, Automation, Logging, Port, Profiles, App; folds away |
