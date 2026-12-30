@@ -141,7 +141,7 @@ Web Serial needs HTTPS or `localhost`, so opening `index.html` straight from dis
 
 See the [user guide](docs/user-guide.md#arduino-examples) for setup and controls.
 
-<img src="docs/images/stm32-tilt-labyrinth.png" alt="STM32 Tilt Labyrinth in SomeTerm's xterm view, with a yellow player, red hazards and a green exit" width="575">
+<a href="docs/images/stm32-tilt-labyrinth.png"><img src="docs/images/stm32-tilt-labyrinth.png" alt="STM32 Tilt Labyrinth in SomeTerm's xterm view, with a yellow player, red hazards and a green exit" width="240"></a>
 
 *STM32 sketch output replayed in SomeTerm with simulated tilt input.*
 
