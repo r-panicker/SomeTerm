@@ -140,6 +140,8 @@ Open [SomeTermTester.ino](examples/SomeTermTester/SomeTermTester.ino) in the Ard
 
 [Tilt Labyrinth](examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) is a tilt-controlled ANSI maze for the **Arduino 101**, using **CurieIMU**. Connect at **115200, 8N1** in **xterm**, keep the board still during calibration, then tilt to move. **R** restarts, **C** recalibrates and **P** pauses or resumes.
 
+[STM32 Tilt Labyrinth](examples/STM32TiltLabyrinth/STM32TiltLabyrinth.ino) uses the **B-L475E-IOT01A** and its onboard **LSM6DSL**, with no external wiring or extra libraries. Upload with the **STM32 MCU based boards** core and connect to the **ST-LINK Virtual COM port** at **115200, 8N1** in **xterm**. Hold the board still during calibration, then tilt to move. **R** restarts, **C** or the blue user button recalibrates and restarts, and **P** pauses or resumes. See the [Arduino examples in the user guide](docs/user-guide.md#arduino-examples) for board and upload settings.
+
 ### Browser or desktop?
 
 Both use the same interface and features wherever the platform supports them:
@@ -187,6 +189,7 @@ apps/
 examples/
   SomeTermTester/       Arduino terminal and streaming test sketch
   Arduino101TiltLabyrinth/  Arduino 101 tilt-controlled ANSI maze (CurieIMU)
+  STM32TiltLabyrinth/    STM32 tilt-controlled ANSI maze (LSM6DSL)
 ```
 
 The browser and desktop use the same Svelte app, settings, plotting, automation, capture and replay code. Differences come from transport or platform capabilities: Web Serial instead of OS serial access, no browser TCP/Telnet, and browser file-picker support instead of native dialogs.

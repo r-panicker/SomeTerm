@@ -81,6 +81,10 @@ Upload [SomeTermTester.ino](../examples/SomeTermTester/SomeTermTester.ino) with 
 
 [Tilt Labyrinth](../examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) requires an **Arduino 101** and **CurieIMU**. Upload it with the Arduino IDE and use **xterm** at **115200, 8N1**. Hold the board still during calibration, then tilt it to navigate the maze. Press **R** to restart, **C** to recalibrate or **P** to pause/resume.
 
+For [STM32 Tilt Labyrinth](../examples/STM32TiltLabyrinth/STM32TiltLabyrinth.ino), install **STM32 MCU based boards** (STM32duino) in the Arduino IDE. Select **Discovery** and board part number **B-L475E-IOT01A**. Upload through the ST-LINK USB connector using **Mass Storage** or **STM32CubeProgrammer (SWD)**. The sketch uses the core's **Wire** library and the onboard **LSM6DSL** on I2C2 (PB11 SDA, PB10 SCL, address `0x6A`). No external wiring or extra libraries are needed.
+
+Open the **ST-LINK Virtual COM port** in **xterm** at **115200, 8N1**. Hold the board still during calibration, then tilt to move. Press **R** to restart, **C** or the blue user button to recalibrate and restart, or **P** to pause or resume.
+
 ## Recording and replay
 
 Choose **Session recording** as the logging format to save a replayable `.strec` file: both directions with their timing, plus line-signal changes (CTS, DSR, DCD, RI and your DTR/RTS toggles). A recording is always one file, so splitting is not offered for it.

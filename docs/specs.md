@@ -28,6 +28,7 @@ apps/
 examples/
   SomeTermTester/        Arduino sketch for interactive terminal and streaming tests
   Arduino101TiltLabyrinth/  CurieIMU tilt-controlled ANSI maze for Arduino 101
+  STM32TiltLabyrinth/     LSM6DSL tilt-controlled ANSI maze for B-L475E-IOT01A
 docs/
   specs.md  user-guide.md
 ```
