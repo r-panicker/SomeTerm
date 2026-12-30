@@ -136,11 +136,14 @@ Web Serial needs HTTPS or `localhost`, so opening `index.html` straight from dis
 
 ### Arduino examples
 
-Open [SomeTermTester.ino](examples/SomeTermTester/SomeTermTester.ino) in the Arduino IDE and upload it to your board. Connect at **115200, 8N1**, with **Local echo** off, then enter `help` for the test menu or `all` for the visual suite. Use **xterm** for cursor, erase and screen-editing tests.
+- [SomeTermTester](examples/SomeTermTester/SomeTermTester.ino) exercises terminal rendering and serial streaming.
+- Tilt Labyrinth is a tilt-controlled ANSI maze for [Arduino 101](examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) or [STM32 B-L475E-IOT01A](examples/STM32TiltLabyrinth/STM32TiltLabyrinth.ino).
 
-[Tilt Labyrinth](examples/Arduino101TiltLabyrinth/Arduino101TiltLabyrinth.ino) is a tilt-controlled ANSI maze for the **Arduino 101**, using **CurieIMU**. Connect at **115200, 8N1** in **xterm**, keep the board still during calibration, then tilt to move. **R** restarts, **C** recalibrates and **P** pauses or resumes.
+See the [user guide](docs/user-guide.md#arduino-examples) for setup and controls.
 
-[STM32 Tilt Labyrinth](examples/STM32TiltLabyrinth/STM32TiltLabyrinth.ino) uses the **B-L475E-IOT01A** and its onboard **LSM6DSL**, with no external wiring or extra libraries. Upload with the **STM32 MCU based boards** core and connect to the **ST-LINK Virtual COM port** at **115200, 8N1** in **xterm**. Hold the board still during calibration, then tilt to move. **R** restarts, **C** or the blue user button recalibrates and restarts, and **P** pauses or resumes. See the [Arduino examples in the user guide](docs/user-guide.md#arduino-examples) for board and upload settings.
+<img src="docs/images/stm32-tilt-labyrinth.png" alt="STM32 Tilt Labyrinth in SomeTerm's xterm view, with a yellow player, red hazards and a green exit" width="575">
+
+*STM32 sketch output replayed in SomeTerm with simulated tilt input.*
 
 ### Browser or desktop?
 
